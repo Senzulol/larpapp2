@@ -1,0 +1,372 @@
+name: Build Larp App
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Generate and build
+        run: |
+          set -e
+          mkdir app && cd app
+          npm init -y
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          mkdir www
+          cat > www/index.html << 'EOF'
+          <!doctype html><html><head><meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+          <meta name="theme-color" content="#000000"><title>Larp App</title>
+          <style>
+          *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+          :root{--line:#262628;--mut:#85858b}
+          html,body{height:100%;background:#000;color:#f2f2f2;font-family:Roboto,system-ui,sans-serif;overflow:hidden}
+          .orb{position:fixed;width:420px;height:420px;left:50%;top:-150px;margin-left:-210px;border-radius:50%;background:radial-gradient(circle,rgba(200,205,225,.2),transparent 65%);filter:blur(24px);animation:fl 9s ease-in-out infinite}
+          .orb.b{top:auto;bottom:-220px;opacity:.5;animation-delay:-4s}
+          @keyframes fl{50%{transform:translate(34px,44px) scale(1.18)}}
+          main{position:relative;height:100%}
+          .page{position:absolute;inset:0;padding:64px 22px 120px;opacity:0;transform:translateY(18px) scale(.98);pointer-events:none;transition:.5s cubic-bezier(.2,.8,.2,1)}
+          .page.on{opacity:1;transform:none;pointer-events:auto}
+          .page.on>*{animation:up .7s cubic-bezier(.2,.8,.2,1) both}
+          .page.on>*:nth-child(2){animation-delay:.07s}.page.on>*:nth-child(3){animation-delay:.14s}.page.on>*:nth-child(4){animation-delay:.21s}
+          @keyframes up{from{opacity:0;transform:translateY(22px)}}
+          .eye{font-size:12px;letter-spacing:.35em;color:var(--mut);margin-bottom:14px}
+          h1{font-size:54px;line-height:1.02;font-weight:800;letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#6d6d73);-webkit-background-clip:text;background-clip:text;color:transparent}
+          .sub{color:var(--mut);margin-top:14px;font-size:16px;line-height:1.4}
+          .card{margin-top:26px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px;border-radius:26px;background:linear-gradient(160deg,#161616,#0a0a0a);border:1px solid #232325;box-shadow:0 0 40px rgba(200,205,225,.05)}
+          .card b{display:block;font-size:17px}.card span{display:block;color:var(--mut);font-size:13px;margin-top:5px;line-height:1.35}
+          .btn{background:#1c1c1e;border:1px solid #2e2e30;color:#fff;border-radius:18px;padding:13px 18px;font-size:15px;font-weight:600;transition:.25s;white-space:nowrap}
+          .btn:active{transform:scale(.93);box-shadow:0 0 22px rgba(210,215,225,.35)}
+          .sw{width:58px;height:34px;border-radius:20px;background:#1c1c1e;border:1px solid var(--line);position:relative;transition:.4s;flex:none}
+          .sw i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#66666b;transition:.45s cubic-bezier(.3,1.6,.5,1)}
+          .sw.on{background:#2b2b2e;border-color:#5a5a5f;box-shadow:0 0 26px rgba(210,215,225,.5)}
+          .sw.on i{transform:translateX(24px);background:#fff;box-shadow:0 0 14px #fff}
+          nav{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);width:230px;height:60px;border-radius:30px;background:rgba(20,20,22,.9);border:1px solid #2a2a2c;display:flex;padding:5px;box-shadow:0 0 34px rgba(200,205,225,.1)}
+          nav i{position:absolute;top:5px;left:5px;width:calc(50% - 5px);height:48px;border-radius:24px;background:#2a2a2d;box-shadow:0 0 18px rgba(210,215,225,.25);transition:.5s cubic-bezier(.3,1.3,.5,1)}
+          nav[data-i="1"] i{transform:translateX(100%)}
+          nav button{flex:1;position:relative;z-index:1;background:none;border:0;color:var(--mut);font-size:14px;font-weight:600;transition:.3s}
+          nav button.on{color:#fff}
+          #toast{position:fixed;left:50%;top:30px;transform:translate(-50%,-90px);background:#1c1c1e;border:1px solid #333;padding:12px 18px;border-radius:18px;font-size:14px;transition:.5s cubic-bezier(.3,1.4,.5,1);box-shadow:0 0 24px rgba(210,215,225,.2);z-index:9;max-width:90%;text-align:center}
+          #toast.on{transform:translate(-50%,0)}
+          </style></head><body>
+          <div class="orb"></div><div class="orb b"></div>
+          <main>
+          <section class="page on" id="home">
+          <p class="eye">LARP APP</p><h1 id="hi"></h1>
+          <p class="sub">Your ultimate phone setup, one tap away.</p>
+          <div class="card"><div><b>Floating menu</b><span id="st">Off</span></div><button class="btn" id="go">Features</button></div>
+          </section>
+          <section class="page" id="features">
+          <p class="eye">FEATURES</p><h1>Make it<br>yours.</h1>
+          <p class="sub">Switch things on. More coming soon.</p>
+          <div class="card"><div><b>Floating menu</b><span>A small button that floats over every app.</span></div><div class="sw" id="sw"><i></i></div></div>
+          </section>
+          </main>
+          <nav data-i="0"><i></i><button class="on" data-t="home">Home</button><button data-t="features">Features</button></nav>
+          <div id="toast"></div>
+          <script>
+          const $=s=>document.querySelector(s);
+          let seen=null;try{seen=localStorage.getItem('larp_seen');localStorage.setItem('larp_seen','1')}catch(e){}
+          $('#hi').innerHTML=seen?'Welcome<br>back.':'Hi<br>there.';
+          function go(id){
+            document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===id));
+            document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
+            $('nav').dataset.i=id==='home'?0:1;
+          }
+          document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+          $('#go').onclick=()=>go('features');
+          let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
+          const O=(window.Capacitor&&Capacitor.registerPlugin)?Capacitor.registerPlugin('Overlay'):null;
+          let pending=false;
+          function setOn(v){$('#sw').classList.toggle('on',v);$('#st').textContent=v?'On':'Off'}
+          async function sync(){
+            if(!O)return;
+            try{
+              const s=await O.status();
+              if(pending&&s.granted){pending=false;await O.show();setOn(true);toast('Floating menu on');return}
+              setOn(s.running);
+            }catch(e){}
+          }
+          $('#sw').onclick=async()=>{
+            if(!O){toast('Open this inside the Android app');return}
+            try{
+              const s=await O.status();
+              if(s.running){await O.hide();setOn(false)}
+              else if(!s.granted){pending=true;toast('Allow "Display over other apps"');setTimeout(()=>O.requestPermission(),700)}
+              else{await O.show();setOn(true);toast('Floating menu on')}
+            }catch(e){toast('Something went wrong')}
+          };
+          document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+          sync();
+          </script></body></html>
+          EOF
+          npx cap init "Larp App" com.larp.app --web-dir www
+          npx cap add android
+          J=android/app/src/main/java/com/larp/app
+          cat > $J/MainActivity.java << 'EOF'
+          package com.larp.app;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(OverlayPlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          EOF
+          cat > $J/OverlayPlugin.java << 'EOF'
+          package com.larp.app;
+
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.provider.Settings;
+          import androidx.core.content.ContextCompat;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+
+          @CapacitorPlugin(name = "Overlay")
+          public class OverlayPlugin extends Plugin {
+              @PluginMethod
+              public void status(PluginCall call) {
+                  JSObject o = new JSObject();
+                  o.put("granted", Settings.canDrawOverlays(getContext()));
+                  o.put("running", OverlayService.running);
+                  call.resolve(o);
+              }
+
+              @PluginMethod
+              public void requestPermission(PluginCall call) {
+                  Intent i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                          Uri.parse("package:" + getContext().getPackageName()));
+                  i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                  getContext().startActivity(i);
+                  call.resolve();
+              }
+
+              @PluginMethod
+              public void show(PluginCall call) {
+                  if (!Settings.canDrawOverlays(getContext())) {
+                      call.reject("no permission");
+                      return;
+                  }
+                  OverlayService.running = true;
+                  ContextCompat.startForegroundService(getContext(), new Intent(getContext(), OverlayService.class));
+                  call.resolve();
+              }
+
+              @PluginMethod
+              public void hide(PluginCall call) {
+                  OverlayService.running = false;
+                  getContext().stopService(new Intent(getContext(), OverlayService.class));
+                  call.resolve();
+              }
+          }
+          EOF
+          cat > $J/OverlayService.java << 'EOF'
+          package com.larp.app;
+
+          import android.animation.ValueAnimator;
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.Service;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.pm.ServiceInfo;
+          import android.graphics.Canvas;
+          import android.graphics.Color;
+          import android.graphics.LinearGradient;
+          import android.graphics.Paint;
+          import android.graphics.PixelFormat;
+          import android.graphics.RectF;
+          import android.graphics.Shader;
+          import android.graphics.Typeface;
+          import android.os.Build;
+          import android.os.IBinder;
+          import android.provider.Settings;
+          import android.util.DisplayMetrics;
+          import android.view.Gravity;
+          import android.view.MotionEvent;
+          import android.view.View;
+          import android.view.WindowManager;
+          import android.view.animation.OvershootInterpolator;
+          import android.view.animation.PathInterpolator;
+          import android.widget.FrameLayout;
+          import android.widget.LinearLayout;
+          import android.widget.TextView;
+
+          public class OverlayService extends Service {
+              public static boolean running = false;
+
+              private WindowManager wm;
+              private GlowCard card;
+              private WindowManager.LayoutParams lp;
+              private LinearLayout panel;
+              private TextView close;
+              private ValueAnimator anim, pulse;
+              private boolean expanded = false;
+              private float progress = 0f;
+              private int savedX, savedY;
+              private int PAD, BUB, PW, PH;
+
+              private int dp(float v) { return (int) (v * getResources().getDisplayMetrics().density + 0.5f); }
+              private int clamp(int v, int lo, int hi) { return Math.max(lo, Math.min(hi, v)); }
+
+              class GlowCard extends FrameLayout {
+                  float glow = 0.7f, p = 0f;
+                  Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+                  Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
+                  Paint txt = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+                  GlowCard(Context c) {
+                      super(c);
+                      setWillNotDraw(false);
+                      setLayerType(LAYER_TYPE_SOFTWARE, null);
+                      line.setStyle(Paint.Style.STROKE);
+                      line.setStrokeWidth(dp(1.5f));
+                      line.setColor(0xFF3A3A3C);
+                      txt.setColor(Color.WHITE);
+                      txt.setTextSize(dp(22));
+                      txt.setTypeface(Typeface.DEFAULT_BOLD);
+                      txt.setTextAlign(Paint.Align.CENTER);
+                  }
+
+                  @Override
+                  protected void onDraw(Canvas c) {
+                      RectF r = new RectF(PAD, PAD, getWidth() - PAD, getHeight() - PAD);
+                      float rad = dp(28);
+                      fill.setShader(null);
+                      fill.setColor(0xFF0E0E0E);
+                      fill.setShadowLayer(dp(20) * (0.6f + glow * 0.6f), 0, 0,
+                              Color.argb((int) (190 * glow), 200, 206, 220));
+                      c.drawRoundRect(r, rad, rad, fill);
+                      fill.clearShadowLayer();
+                      fill.setShader(new LinearGradient(0, r.top, 0, r.bottom, 0xFF1E1E20, 0xFF0A0A0A, Shader.TileMode.CLAMP));
+                      c.drawRoundRect(r, rad, rad, fill);
+                      c.drawRoundRect(r, rad, rad, line);
+                      float a = 1f - Math.min(1f, p * 2.2f);
+                      if (a > 0f) {
+                          txt.setAlpha((int) (255 * a));
+                          c.drawText("L", r.centerX(), r.centerY() + dp(8), txt);
+                      }
+                  }
+              }
+
+              private TextView tv(String s, float sp, int color, boolean bold) {
+                  TextView t = new TextView(this);
+                  t.setText(s);
+                  t.setTextSize(sp);
+                  t.setTextColor(color);
+                  t.setGravity(Gravity.CENTER);
+                  if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+                  return t;
+              }
+
+              @Override
+              public int onStartCommand(Intent intent, int flags, int startId) {
+                  startAsForeground();
+                  if (!Settings.canDrawOverlays(this)) {
+                      running = false;
+                      stopSelf();
+                      return START_NOT_STICKY;
+                  }
+                  running = true;
+                  if (card == null) build();
+                  return START_NOT_STICKY;
+              }
+
+              private void startAsForeground() {
+                  NotificationManager nm = getSystemService(NotificationManager.class);
+                  Notification n;
+                  if (Build.VERSION.SDK_INT >= 26) {
+                      nm.createNotificationChannel(new NotificationChannel("larp", "Larp overlay", NotificationManager.IMPORTANCE_MIN));
+                      n = new Notification.Builder(this, "larp").setContentTitle("Larp floating menu")
+                              .setContentText("Running").setSmallIcon(getApplicationInfo().icon).setOngoing(true).build();
+                  } else {
+                      n = new Notification.Builder(this).setContentTitle("Larp floating menu")
+                              .setContentText("Running").setSmallIcon(getApplicationInfo().icon).setOngoing(true).build();
+                  }
+                  if (Build.VERSION.SDK_INT >= 34) {
+                      startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+                  } else {
+                      startForeground(1, n);
+                  }
+              }
+
+              private void build() {
+                  PAD = dp(28); BUB = dp(56); PW = dp(270); PH = dp(190);
+                  wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+                  DisplayMetrics dm = getResources().getDisplayMetrics();
+
+                  card = new GlowCard(this);
+
+                  panel = new LinearLayout(this);
+                  panel.setOrientation(LinearLayout.VERTICAL);
+                  panel.setGravity(Gravity.CENTER);
+                  TextView t1 = tv("LARP", 11, 0xFF8E8E93, true);
+                  t1.setLetterSpacing(0.3f);
+                  TextView t2 = tv("Coming soon", 25, Color.WHITE, true);
+                  TextView t3 = tv("Features land here soon.", 13, 0xFF8E8E93, false);
+                  t2.setPadding(0, dp(8), 0, dp(6));
+                  panel.addView(t1);
+                  panel.addView(t2);
+                  panel.addView(t3);
+                  FrameLayout.LayoutParams pl = new FrameLayout.LayoutParams(-1, -1);
+                  pl.setMargins(PAD, PAD, PAD, PAD);
+                  card.addView(panel, pl);
+
+                  close = tv("\u2715", 16, 0xFF8E8E93, false);
+                  close.setPadding(dp(12), dp(8), dp(12), dp(8));
+                  FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
+                  cl.setMargins(0, PAD + dp(4), PAD + dp(4), 0);
+                  card.addView(close, cl);
+                  close.setOnClickListener(v -> animateTo(false));
+                  panel.setAlpha(0f); close.setAlpha(0f);
+                  panel.setVisibility(View.GONE); close.setVisibility(View.GONE);
+
+                  lp = new WindowManager.LayoutParams(BUB + 2 * PAD, BUB + 2 * PAD,
+                          WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                          WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                          PixelFormat.TRANSLUCENT);
+                  lp.gravity = Gravity.TOP | Gravity.START;
+                  lp.x = dm.widthPixels - BUB - 2 * PAD;
+                  lp.y = dm.heightPixels / 3;
+
+                  card.setOnTouchListener(new View.OnTouchListener() {
+                      float dx, dy; int sx, sy; boolean moved;
+                      @Override
+                      public boolean onTouch(View v, MotionEvent e) {
+                          switch (e.getAction()) {
+                              case MotionEvent.ACTION_DOWN:
+                                  sx = lp.x; sy = lp.y; dx = e.getRawX(); dy = e.getRawY(); moved = false;
+                                  if (!expanded) card.animate().scaleX(0.88f).scaleY(0.88f).setDuration(120).start();
+                                  return true;
+                              case MotionEvent.ACTION_MOVE:
+                                  float mx = e.getRawX() - dx, my = e.getRawY() - dy;
+                                  if (!moved && Math.hypot(mx, my) > dp(6)) moved = true;
+                                  if (moved) {
+                                      lp.x = (int) (sx + mx); lp.y = (int) (sy + my);
+                                      if (expanded) { savedX = lp.x; savedY = lp.y; }
+                                      try { wm.updateViewLayout(card, lp); } catch (Exception ex) { }
+                                  }
+                                  return true;
+                              case MotionEvent.ACTION_UP:
+                              case MotionEvent.ACTION_CANCEL:
+                                  card.animate().scaleX(1f).scaleY(1f).setDuration(260)
+ 
