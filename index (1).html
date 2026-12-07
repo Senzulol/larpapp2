@@ -1,0 +1,269 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000"><title>Larp App</title>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+button,input{font-family:inherit;color:inherit;border:0;background:none;outline:0}
+:root{--ac:#d6d8e0;--acg:rgba(214,216,224,.5);--acs:rgba(214,216,224,.22);--act:rgba(214,216,224,.2);--bg:#000;--c1:#161616;--c2:#0a0a0a;--line:#262628;--mut:#85858b}
+html,body{height:100%;background:var(--bg);color:#f2f2f2;font-family:Roboto,system-ui,sans-serif;overflow:hidden;transition:background .5s}
+.orb{position:fixed;width:420px;height:420px;left:50%;top:-150px;margin-left:-210px;border-radius:50%;background:radial-gradient(circle,var(--act),transparent 65%);filter:blur(24px);animation:fl 9s ease-in-out infinite}
+.orb.b{top:auto;bottom:-220px;opacity:.5;animation-delay:-4s}
+@keyframes fl{50%{transform:translate(34px,44px) scale(1.18)}}
+body.calm *{animation:none!important;transition-duration:.01s!important}
+body.calm .orb{display:none}
+main{position:relative;height:100%}
+.page{position:absolute;inset:0;padding:60px 22px 130px;overflow-y:auto;opacity:0;transform:translateY(18px) scale(.98);pointer-events:none;transition:.5s cubic-bezier(.2,.8,.2,1)}
+.page.on{opacity:1;transform:none;pointer-events:auto}
+.page.on>*{animation:up .7s cubic-bezier(.2,.8,.2,1) both}
+.page.on>*:nth-child(2){animation-delay:.06s}.page.on>*:nth-child(3){animation-delay:.12s}.page.on>*:nth-child(4){animation-delay:.18s}.page.on>*:nth-child(5){animation-delay:.24s}
+@keyframes up{from{opacity:0;transform:translateY(22px)}}
+.eye{font-size:12px;letter-spacing:.35em;color:var(--mut);margin-bottom:14px;display:flex;align-items:center;gap:12px}
+.logo{width:34px;height:34px;border-radius:10px;background:#000;border:1px solid #2a2a2c;box-shadow:0 0 18px var(--acs);display:grid;place-items:center}
+h1{font-size:52px;line-height:1.02;font-weight:800;letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#6d6d73);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin-top:14px;font-size:16px;line-height:1.4}
+.sec{font-size:12px;letter-spacing:.3em;color:var(--mut);margin:30px 4px 0}
+.card{margin-top:14px;padding:20px;border-radius:26px;background:linear-gradient(160deg,var(--c1),var(--c2));border:1px solid #232325;box-shadow:0 0 40px rgba(0,0,0,.3)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.card b{display:block;font-size:17px}.card span.d{display:block;color:var(--mut);font-size:13px;margin-top:5px;line-height:1.35}
+.btn{background:#1c1c1e;border:1px solid #2e2e30;border-radius:18px;padding:13px 18px;font-size:15px;font-weight:600;transition:.25s;white-space:nowrap}
+.btn:active{transform:scale(.93);box-shadow:0 0 22px var(--acg)}
+.btn.done{opacity:.45;pointer-events:none}.btn:disabled{opacity:.35;pointer-events:none}
+.btn.wide{width:100%;margin-top:10px}
+.sw{width:58px;height:34px;border-radius:20px;background:#1c1c1e;border:1px solid var(--line);position:relative;transition:.4s;flex:none}
+.sw i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#66666b;transition:.45s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+.sw.on{background:#2b2b2e;border-color:var(--ac);box-shadow:0 0 26px var(--acg)}
+.sw.on i{transform:translateX(24px);background:#fff;box-shadow:0 0 14px var(--ac)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.hint{color:var(--mut);font-size:12.5px;line-height:1.4}
+.chip{padding:9px 14px;border-radius:14px;background:#161618;border:1px solid #2a2a2c;color:#9a9aa0;font-size:13px;font-weight:600;transition:.25s}
+.chip.on{background:#2a2a2d;color:#fff;border-color:var(--ac);box-shadow:0 0 16px var(--acs)}
+.chip:active{transform:scale(.92)}
+.dot{width:30px;height:30px;border-radius:50%;border:2px solid #222;transition:.3s;margin-right:6px}
+.dot.on{transform:scale(1.2);box-shadow:0 0 16px currentColor;border-color:#fff}
+.rg{width:100%;margin-top:6px}.rg label{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}.rg em{font-style:normal;color:#fff}
+input[type=range]{width:100%;accent-color:var(--ac);height:28px}
+input[type=text]{width:100%;padding:13px 16px;border-radius:16px;background:#161618;border:1px solid #2a2a2c;font-size:15px}
+input[type=text]:focus{border-color:var(--ac);box-shadow:0 0 16px var(--acs)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.scene{text-align:left;padding:16px;border-radius:22px;background:linear-gradient(160deg,var(--c1),var(--c2));border:1px solid #232325;transition:.25s}
+.scene:active{transform:scale(.95);box-shadow:0 0 26px var(--acg);border-color:var(--ac)}
+.scene i{font-style:normal;font-size:26px;display:block}.scene b{display:block;margin-top:8px;font-size:15px}.scene span{display:block;margin-top:3px;font-size:12px;color:var(--mut);line-height:1.3}
+nav{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);width:300px;height:60px;border-radius:30px;background:rgba(20,20,22,.94);border:1px solid #2a2a2c;display:flex;padding:5px;box-shadow:0 0 34px var(--acs);z-index:5}
+nav i{position:absolute;top:5px;left:5px;width:calc((100% - 10px)/3);height:48px;border-radius:24px;background:#2a2a2d;box-shadow:0 0 18px var(--acs);transition:.5s cubic-bezier(.3,1.3,.5,1)}
+nav[data-i="1"] i{transform:translateX(100%)}nav[data-i="2"] i{transform:translateX(200%)}
+nav button{flex:1;position:relative;z-index:1;color:var(--mut);font-size:14px;font-weight:600;transition:.3s}
+nav button.on{color:#fff}
+#toast{position:fixed;left:50%;top:30px;transform:translate(-50%,-90px);background:#1c1c1e;border:1px solid #333;padding:12px 18px;border-radius:18px;font-size:14px;transition:.5s cubic-bezier(.3,1.4,.5,1);box-shadow:0 0 24px var(--acs);z-index:20;max-width:90%;text-align:center}
+#toast.on{transform:translate(-50%,0)}
+#setup{position:fixed;inset:0;background:var(--bg);z-index:10;padding:60px 22px 28px;display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:scale(1.05);transition:.55s cubic-bezier(.2,.8,.2,1);overflow-y:auto}
+#setup.on{opacity:1;pointer-events:auto;transform:none}
+#setup h1{font-size:44px}
+.perm{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px}
+.fill{flex:1;min-height:20px}
+.big{width:100%;padding:17px;font-size:17px;border-radius:22px;background:#e8e8ee;color:#000;border:0}
+.big:disabled{background:#1c1c1e;color:#fff}
+.ghost{margin-top:14px;color:var(--mut);font-size:14px;padding:10px}
+.ver{text-align:center;color:#55555a;font-size:12px;margin-top:26px;letter-spacing:.1em}
+</style></head><body>
+<div class="orb"></div><div class="orb b"></div>
+<main>
+<section class="page on" id="home">
+<p class="eye"><span class="logo"><svg width="18" height="18" viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#8e9099"/></linearGradient></defs><path d="M30 14h18v58h26v16H30z" fill="url(#lg)"/></svg></span>LARP APP</p>
+<h1 id="hi"></h1>
+<p class="sub" id="sub"></p>
+<div class="card row"><div><b>Overlays</b><span class="d" id="cnt">Nothing running</span></div><button class="btn" data-act="alloff">Turn off</button></div>
+<p class="sec">SCENES</p>
+<div class="grid" id="scenes"></div>
+</section>
+<section class="page" id="features">
+<p class="eye">FEATURES</p><h1>Make it<br>yours.</h1>
+<p class="sub">Switch things on. Everything floats over your apps.</p>
+<div id="list"></div>
+</section>
+<section class="page" id="settings">
+<p class="eye">SETTINGS</p><h1>Your<br>style.</h1>
+<p class="sub">Make Larp look and feel like you.</p>
+<div id="setlist"></div>
+</section>
+</main>
+<nav data-i="0"><i></i><button class="on" data-t="home">Home</button><button data-t="features">Features</button><button data-t="settings">Settings</button></nav>
+<div id="setup">
+<p class="eye">SETUP</p><h1>Let’s get<br>you set up.</h1>
+<p class="sub">Larp needs a few permissions to do its thing.</p>
+<div class="card perm"><div><b>Display over apps</b><span class="d">Required. Lets overlays float on screen.</span></div><button class="btn" data-p="ov">Allow</button></div>
+<div class="card perm"><div><b>Notifications</b><span class="d">Keeps the overlay service running.</span></div><button class="btn" data-p="nt">Allow</button></div>
+<div class="card perm"><div><b>Run in background</b><span class="d">Stops Android from killing your overlays.</span></div><button class="btn" data-p="bt">Allow</button></div>
+<div class="fill"></div>
+<button class="btn big" id="cont" disabled>Continue</button>
+<button class="ghost" id="later">Do this later</button>
+</div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const O=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Overlay;
+const AC=['#d6d8e0','#4fc3ff','#c77dff','#5cff9d','#ff6b8a','#ffb454'];
+const DEF={stats:['hz','temp','bat','ram','net'],cross:1,edge:0,dim:40,tint:0,ambient:0,corners:24,timer:25,clock24:1,hudPos:0,hudSize:10,hudOp:90,bubble:1,glow:1,accent:0,bg:0,name:'',motion:1,haptic:1};
+let cfg=Object.assign({},DEF);
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('larp_cfg')||'{}'))}catch(e){}
+function save(){try{localStorage.setItem('larp_cfg',JSON.stringify(cfg))}catch(e){}}
+function push(){
+  save();
+  if(O)O.configure({stats:cfg.stats.join(','),cross:cfg.cross,edge:cfg.edge,dim:cfg.dim,tint:cfg.tint,ambient:cfg.ambient,corners:cfg.corners,timer:cfg.timer,clock24:cfg.clock24,hudPos:cfg.hudPos,hudSize:cfg.hudSize,hudOp:cfg.hudOp,bubble:cfg.bubble,glow:cfg.glow,accent:AC[cfg.accent]}).catch(()=>{});
+}
+function buzz(){if(cfg.haptic&&navigator.vibrate)try{navigator.vibrate(8)}catch(e){}}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
+
+function rgba(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`}
+function applyTheme(){
+  const a=AC[cfg.accent],r=document.documentElement.style;
+  r.setProperty('--ac',a);r.setProperty('--acg',rgba(a,.5));r.setProperty('--acs',rgba(a,.22));r.setProperty('--act',rgba(a,.2));
+  const g=cfg.bg===1;
+  r.setProperty('--bg',g?'#0e0f13':'#000');r.setProperty('--c1',g?'#1d1f25':'#161616');r.setProperty('--c2',g?'#14151a':'#0a0a0a');
+  document.body.classList.toggle('calm',!cfg.motion);
+}
+
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===id));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
+  $('nav').dataset.i=['home','features','settings'].indexOf(id);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{buzz();go(b.dataset.t)});
+
+function greetText(){
+  const h=new Date().getHours();
+  const g=h<5?'Late night':h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  $('#sub').textContent=g+(cfg.name?', '+cfg.name:'')+'. Your setup is one tap away.';
+}
+let seen=null;try{seen=localStorage.getItem('larp_seen');localStorage.setItem('larp_seen','1')}catch(e){}
+$('#hi').innerHTML=seen?'Welcome<br>back.':'Hi<br>there.';
+
+const SM=[['hz','Hz'],['temp','Temp'],['bat','Battery'],['ram','RAM'],['net','Network'],['ping','Ping'],['clock','Clock']];
+const ch=(k,items)=>items.map(([v,l])=>`<button class="chip ${cfg[k]==v?'on':''}" data-k="${k}" data-v="${v}">${l}</button>`).join('');
+const sw=(k,cols)=>cols.map((c,i)=>`<button class="dot ${cfg[k]==i?'on':''}" data-k="${k}" data-v="${i}" style="background:${c};color:${c}"></button>`).join('');
+const rg=(k,min,max,l)=>`<div class="rg"><label>${l} <em id="v_${k}">${cfg[k]}</em></label><input type="range" min="${min}" max="${max}" value="${cfg[k]}" data-r="${k}"></div>`;
+const hint=t=>`<span class="hint">${t}</span>`;
+const stats=()=>SM.map(([k,l])=>`<button class="chip ${cfg.stats.includes(k)?'on':''}" data-s="${k}">${l}</button>`).join('')+hint('Pick what the tiny bar shows. Hz is your screen refresh rate.');
+
+function features(){
+  const EC=['#e8e8f0','#4fc3ff','#c77dff','#5cff9d',AC[cfg.accent]];
+  return [
+   {id:'menu',t:'Floating menu',d:'A glowing button over every app. Tap it for 9 quick tools.',o:''},
+   {id:'stats',t:'Stats HUD',d:'A tiny black bar with live phone stats.',o:stats()},
+   {id:'cross',t:'Crosshair',d:'A marker in the middle of the screen. Touches pass through.',o:ch('cross',[[0,'Dot'],[1,'Cross'],[2,'Ring']])},
+   {id:'edge',t:'Edge glow',d:'Light running around your screen edges.',o:sw('edge',EC)},
+   {id:'ambient',t:'Ambient',d:'Snow, fireflies or rain drifting over your screen.',o:ch('ambient',[[0,'Snow'],[1,'Fireflies'],[2,'Rain']])},
+   {id:'clock',t:'Neon clock',d:'A thin glowing clock you can drag anywhere.',o:ch('clock24',[[1,'24h'],[0,'12h']])},
+   {id:'timer',t:'Focus timer',d:'A floating countdown. Tap to start or pause, hold to reset.',o:ch('timer',[[5,'5 min'],[15,'15 min'],[25,'25 min'],[45,'45 min']])},
+   {id:'batline',t:'Battery line',d:'A glowing line at the top of the screen showing your battery.',o:''},
+   {id:'corners',t:'Round corners',d:'Smooth black corners on your whole screen.',o:rg('corners',8,48,'Radius')},
+   {id:'dim',t:'Screen dimmer',d:'Darker than your lowest brightness, with a tint.',o:ch('tint',[[0,'Black'],[1,'Warm'],[2,'Red']])+rg('dim',5,85,'Strength')}
+  ];
+}
+function card(t,d,o){return `<div class="card"><b>${t}</b>${d?`<span class="d">${d}</span>`:''}<div class="opts">${o}</div></div>`}
+function renderFeatures(){
+  $('#list').innerHTML=features().map(f=>`<div class="card"><div class="row"><div><b>${f.t}</b><span class="d">${f.d}</span></div><div class="sw" data-f="${f.id}"><i></i></div></div>${f.o?`<div class="opts">${f.o}</div>`:''}</div>`).join('');
+}
+function renderSettings(){
+  $('#setlist').innerHTML=
+   `<p class="sec">LOOK</p>`+
+   card('Accent color','Colors the app and your overlay glow.',sw('accent',AC))+
+   card('Background','',ch('bg',[[0,'Pitch black'],[1,'Graphite']]))+
+   card('Your name','Shown on the home screen.',`<input type="text" id="nm" maxlength="16" placeholder="Type your name" value="${cfg.name.replace(/"/g,'')}">`)+
+   card('Animations','',ch('motion',[[1,'On'],[0,'Calm']]))+
+   card('Haptics','A tiny buzz when you tap.',ch('haptic',[[1,'On'],[0,'Off']]))+
+   `<p class="sec">OVERLAYS</p>`+
+   card('Bubble size','Applies to the floating menu.',ch('bubble',[[0,'Small'],[1,'Medium'],[2,'Large']]))+
+   card('Glow strength','',ch('glow',[[0,'Soft'],[1,'Normal'],[2,'Intense']]))+
+   card('Stats HUD','Where it appears and how it looks.',ch('hudPos',[[0,'Left'],[1,'Center'],[2,'Right']])+rg('hudSize',8,14,'Text size')+rg('hudOp',40,100,'Opacity'))+
+   `<p class="sec">APP</p>`+
+   `<div class="card"><button class="btn wide" style="margin:0" data-act="setup">Permissions setup</button><button class="btn wide" data-act="alloff">Turn everything off</button><button class="btn wide" data-act="reset">Reset all settings</button></div>`+
+   `<p class="ver">LARP APP · V2.0</p>`;
+}
+function renderScenes(){
+  $('#scenes').innerHTML=SC.map((s,i)=>`<button class="scene" data-sc="${i}"><i>${s.e}</i><b>${s.n}</b><span>${s.d}</span></button>`).join('');
+}
+const SC=[
+ {n:'Gaming',e:'🎮',d:'HUD, crosshair and menu',f:['menu','stats','cross'],c:{stats:['hz','temp','bat','ram','ping'],cross:1}},
+ {n:'Focus',e:'🎧',d:'Dim, timer and round corners',f:['dim','timer','corners'],c:{dim:30,tint:1}},
+ {n:'Cozy',e:'❄️',d:'Snow, warm tint and a clock',f:['ambient','dim','clock','batline'],c:{ambient:0,tint:1,dim:25}},
+ {n:'Neon',e:'🌌',d:'Edge glow, clock and corners',f:['edge','clock','corners','batline'],c:{edge:4}}
+];
+
+async function sync(){
+  if(!O)return;
+  try{
+    const s=await O.status();
+    document.querySelectorAll('.sw').forEach(w=>w.classList.toggle('on',!!s.on[w.dataset.f]));
+    const n=Object.values(s.on).filter(Boolean).length;
+    $('#cnt').textContent=n?n+' running':'Nothing running';
+    return s;
+  }catch(e){}
+}
+async function need(){
+  if(!O){toast('Open this inside the Android app');return null}
+  const s=await O.status();
+  if(!s.overlay){showSetup();return null}
+  return s;
+}
+async function flip(f){
+  try{const s=await need();if(!s)return;push();await O.set({feat:f,on:!s.on[f]});sync()}catch(e){toast('Something went wrong')}
+}
+async function scene(i){
+  try{const s=await need();if(!s)return;const sc=SC[i];Object.assign(cfg,sc.c);push();renderFeatures();await O.scene({feats:sc.f.join(',')});sync();toast(sc.n+' is on')}catch(e){toast('Something went wrong')}
+}
+async function act(a,t){
+  if(a==='setup')return showSetup();
+  if(a==='alloff'){if(!O)return;try{await O.scene({feats:''});sync();toast('Everything off')}catch(e){}return}
+  if(a==='reset'){
+    if(!t.dataset.arm){t.dataset.arm=1;t.textContent='Tap again to confirm';setTimeout(()=>{delete t.dataset.arm;t.textContent='Reset all settings'},3000);return}
+    cfg=Object.assign({},DEF);push();applyTheme();renderAll();toast('Settings reset')
+  }
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-f],[data-s],[data-k],[data-sc],[data-act]');if(!t)return;
+  const d=t.dataset;buzz();
+  if(d.f)return flip(d.f);
+  if(d.sc!==undefined)return scene(+d.sc);
+  if(d.act)return act(d.act,t);
+  if(d.s){const set=new Set(cfg.stats);set.has(d.s)?set.delete(d.s):set.add(d.s);cfg.stats=SM.map(x=>x[0]).filter(k=>set.has(k));t.classList.toggle('on')}
+  if(d.k){
+    cfg[d.k]=+d.v;
+    t.parentNode.querySelectorAll('[data-k="'+d.k+'"]').forEach(x=>x.classList.toggle('on',x===t));
+    if(['accent','bg','motion'].includes(d.k)){applyTheme();if(d.k==='accent')renderFeatures();sync()}
+  }
+  push();
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.r){cfg[t.dataset.r]=+t.value;const v=$('#v_'+t.dataset.r);if(v)v.textContent=t.value;push()}
+  if(t.id==='nm'){cfg.name=t.value.trim();save();greetText()}
+});
+
+const P={ov:'overlay',nt:'notif',bt:'battery'};
+const R={ov:'requestOverlay',nt:'requestNotif',bt:'requestBattery'};
+let later=false;
+function showSetup(){$('#setup').classList.add('on')}
+function hideSetup(){$('#setup').classList.remove('on')}
+function mark(s){
+  document.querySelectorAll('[data-p]').forEach(b=>{const ok=s[P[b.dataset.p]];b.classList.toggle('done',!!ok);b.textContent=ok?'Done ✓':'Allow'});
+  $('#cont').disabled=!s.overlay;
+}
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(O)O[R[b.dataset.p]]().catch(()=>{})});
+$('#cont').onclick=hideSetup;
+$('#later').onclick=()=>{later=true;hideSetup()};
+setInterval(async()=>{
+  if(!O||!$('#setup').classList.contains('on'))return;
+  try{const s=await O.status();mark(s);if(s.overlay&&s.notif&&s.battery)setTimeout(hideSetup,600)}catch(e){}
+},800);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+setInterval(sync,2500);
+
+function renderAll(){renderFeatures();renderSettings();renderScenes();greetText();sync()}
+applyTheme();renderAll();
+(async()=>{
+  push();
+  const s=await sync();
+  if(s){mark(s);if(!(s.overlay&&s.notif&&s.battery)&&!later)showSetup()}
+})();
+</script></body></html>
